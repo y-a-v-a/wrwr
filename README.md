@@ -16,10 +16,12 @@ Includes all 18 Elementary Principles of Composition:
 - Place emphatic words at the end
 - Plus 12 more principles for comprehensive guidance
 
+This variant should work good enough for most use cases; most models have studied/learned/internalizd Strunk's book and know the rules pretty well.
+
 ### `wrwr-full` - Thorough Rewriter
 Complete styleguide version for high-quality rewrites (~4-8 seconds).
 
-Embeds the full text of "The Elements of Style" for comprehensive context.
+Embeds the full text of "The Elements of Style" for comprehensive context. The book is about 76Kb, which consumes quite some tokens and is basically pretty redundant to add fully as models are trained on the book already. The negative side effect is that the formal style of Strunk's book is applied to your text, which is not always wished for.
 
 ## Usage
 

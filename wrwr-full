@@ -18,7 +18,7 @@ ${STYLEGUIDE}
 
 YOUR TASK:
 Rewrite the input text according to these principles. Output ONLY the rewritten text with no commentary, explanations, or meta-discussion.
-Preserve the original meaning and tone while improving clarity and vigor."
+Preserve the original meaning. Match the input's register (formal/casual/conversational) while improving clarity and vigor."
 
 # Input validation: check if stdin is a terminal AND no file arguments provided
 if [ -t 0 ] && [ $# -eq 0 ]; then
