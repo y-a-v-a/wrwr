@@ -23,6 +23,14 @@ Complete styleguide version for high-quality rewrites (~4-8 seconds).
 
 Embeds the full text of "The Elements of Style" for comprehensive context. The book is about 76Kb, which consumes quite some tokens and is basically pretty redundant to add fully as models are trained on the book already. The negative side effect is that the formal style of Strunk's book is applied to your text, which is not always wished for.
 
+The same text by `wrwr`:
+
+> Embeds the full text of "The Elements of Style" for comprehensive context. The book totals about 76Kb, consuming many tokens and proving largely redundant since models train on the book already. The formal style of Strunk's book imposes itself on your text—a side effect you may not want.
+
+And by `wrwr-full`:
+
+> The system prompt embeds Strunk and White's complete text—roughly 76KB consuming substantial tokens. This proves redundant; models already know these principles. Worse, it forces Strunk's formal register onto all input, regardless of whether the writer wants that style.
+
 ## Usage
 
 Both tools support piping and file arguments:

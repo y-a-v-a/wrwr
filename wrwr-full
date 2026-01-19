@@ -35,16 +35,17 @@ if [ $# -gt 0 ]; then
     echo "Error: File not found: $1" >&2
     exit 1
   fi
-  cat "$1" | claude --print \
-    --system-prompt "$REWRITER_PROMPT" \
-    --no-session-persistence \
-    --tools "" \
-    "Rewrite this text:"
+  INPUT=$(cat "$1")
 else
   # Read from stdin
-  claude --print \
-    --system-prompt "$REWRITER_PROMPT" \
-    --no-session-persistence \
-    --tools "" \
-    "Rewrite this text:"
+  INPUT=$(cat)
 fi
+
+# Wrap input in XML tags and pipe to Claude
+echo "<text_to_rewrite>
+$INPUT
+</text_to_rewrite>" | claude --print \
+  --system-prompt "$REWRITER_PROMPT" \
+  --no-session-persistence \
+  --tools "" \
+  "Rewrite this text:"
