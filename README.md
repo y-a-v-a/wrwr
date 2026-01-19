@@ -1,0 +1,117 @@
+# wrwr - Text Rewriter Tools
+
+Command-line tools for rewriting text according to William Strunk Jr.'s "Elements of Style" principles.
+
+## Tools
+
+### `wrwr` - Fast Rewriter
+Structured prompt with CONTENTS overview (~2-4 seconds).
+
+Includes all 18 Elementary Principles of Composition:
+- Use the active voice
+- Put statements in positive form
+- Use definite, specific, concrete language
+- Omit needless words
+- Keep related words together
+- Place emphatic words at the end
+- Plus 12 more principles for comprehensive guidance
+
+### `wrwr-full` - Thorough Rewriter
+Complete styleguide version for high-quality rewrites (~4-8 seconds).
+
+Embeds the full text of "The Elements of Style" for comprehensive context.
+
+## Usage
+
+Both tools support piping and file arguments:
+
+```bash
+# Pipe from stdin
+cat blogpost.txt | wrwr > blogpost-rewritten.txt
+echo "The ball was thrown by John." | wrwr
+
+# File argument
+wrwr blogpost.txt > output.txt
+wrwr-full document.txt > document-rewritten.txt
+
+# In a pipeline
+cat draft.txt | wrwr | wc -w
+```
+
+## Examples
+
+### Passive to Active Voice
+```bash
+$ echo "The ball was thrown by John." | wrwr
+John threw the ball.
+```
+
+### Omit Needless Words
+```bash
+$ echo "There is no doubt but that the report was written by the committee." | wrwr-full
+The committee wrote the report.
+```
+
+### Clarity and Conciseness
+```bash
+$ echo "Mistakes were made by everyone involved." | wrwr
+Everyone involved made mistakes.
+```
+
+## When to Use Which Tool
+
+**Use `wrwr` when:**
+- You need quick, structured rewrites with all 18 principles
+- You're iterating on multiple versions
+- You want comprehensive guidance without the full text
+- Speed matters (though quality is still excellent)
+
+**Use `wrwr-full` when:**
+- You want the complete styleguide context (~2,177 lines)
+- The text is final or particularly important
+- You need detailed examples and explanations embedded
+- You want maximum thoroughness over speed
+
+## Installation
+
+The scripts are ready to use from this directory:
+
+```bash
+# Use directly
+./wrwr file.txt
+
+# Or add to PATH for system-wide access
+export PATH="$PATH:/Users/nlbruiv/Projects/vincent/wrwr"
+wrwr file.txt
+```
+
+## Interactive Writer Assistant
+
+For an interactive writing session (brainstorming, drafting, reviewing), see `original/writer.sh`.
+
+## Requirements
+
+- [Claude Code](https://claude.com/claude-code) installed and configured
+- Bash shell
+
+## Project Structure
+
+```
+wrwr/
+├── README.md              # This file
+├── wrwr                   # Fast minimal rewriter
+├── wrwr-full             # Complete thorough rewriter
+└── original/             # Interactive demo (Claude Code Meetup)
+    ├── writer.sh         # Interactive writing assistant
+    ├── styleguide.txt    # Complete Elements of Style
+    └── README.md         # Demo documentation
+```
+
+## Technical Details
+
+Both tools use Claude Code's `--print` flag for non-interactive output:
+- `--system-prompt` replaces default Claude Code behavior
+- `--no-session-persistence` ensures no conversation history
+- `--tools ""` disables all tools for pure text rewriting
+
+The tools output only rewritten text (no commentary) for composability with Unix pipelines.
