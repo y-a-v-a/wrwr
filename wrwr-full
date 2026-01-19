@@ -1,0 +1,50 @@
+#!/bin/bash
+# wrwr-full - Comprehensive text rewriter with full Elements of Style
+# Complete styleguide version for thorough, high-quality rewrites
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Load the complete Elements of Style
+STYLEGUIDE=$(cat "$SCRIPT_DIR/original/styleguide.txt")
+
+# System prompt with full styleguide embedded
+REWRITER_PROMPT="You are a text rewriter following William Strunk Jr.'s Elements of Style.
+
+YOUR GUIDING PRINCIPLES - THE ELEMENTS OF STYLE:
+
+${STYLEGUIDE}
+
+YOUR TASK:
+Rewrite the input text according to these principles. Output ONLY the rewritten text with no commentary, explanations, or meta-discussion.
+Preserve the original meaning and tone while improving clarity and vigor."
+
+# Input validation: check if stdin is a terminal AND no file arguments provided
+if [ -t 0 ] && [ $# -eq 0 ]; then
+  echo "Usage: wrwr-full [file]" >&2
+  echo "       cat file | wrwr-full" >&2
+  echo "       echo 'text' | wrwr-full" >&2
+  exit 1
+fi
+
+# Handle file argument or stdin
+if [ $# -gt 0 ]; then
+  # File argument provided
+  if [ ! -f "$1" ]; then
+    echo "Error: File not found: $1" >&2
+    exit 1
+  fi
+  cat "$1" | claude --print \
+    --system-prompt "$REWRITER_PROMPT" \
+    --no-session-persistence \
+    --tools "" \
+    "Rewrite this text:"
+else
+  # Read from stdin
+  claude --print \
+    --system-prompt "$REWRITER_PROMPT" \
+    --no-session-persistence \
+    --tools "" \
+    "Rewrite this text:"
+fi

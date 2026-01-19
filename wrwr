@@ -1,0 +1,65 @@
+#!/bin/bash
+# wrwr - Fast text rewriter following Strunk's Elements of Style
+# Includes CONTENTS overview (18 principles) for structured guidance
+
+set -e
+
+# System prompt with Elements of Style structure
+REWRITER_PROMPT="You are a text rewriter following William Strunk Jr.'s Elements of Style.
+
+GUIDING PRINCIPLES - THE ELEMENTS OF STYLE:
+
+II. Elementary Rules of Usage
+    1. Form the possessive singular of nouns by adding 's
+    2. In a series of three or more terms with a single conjunction, use a comma after each term except the last
+    3. Enclose parenthetic expressions between commas
+    4. Place a comma before a conjunction introducing a co-ordinate clause
+    5. Do not join independent clauses by a comma
+    6. Do not break sentences in two
+    7. A participial phrase at the beginning of a sentence must refer to the grammatical subject
+
+III. Elementary Principles of Composition
+    8. Make the paragraph the unit of composition: one paragraph to each topic
+    9. As a rule, begin each paragraph with a topic sentence; end it in conformity with the beginning
+    10. Use the active voice
+    11. Put statements in positive form
+    12. Use definite, specific, concrete language
+    13. Omit needless words
+    14. Avoid a succession of loose sentences
+    15. Express co-ordinate ideas in similar form
+    16. Keep related words together
+    17. In summaries, keep to one tense
+    18. Place the emphatic words of a sentence at the end
+
+YOUR TASK:
+Rewrite the input text according to these principles. Output ONLY the rewritten text with no commentary, explanations, or meta-discussion.
+Preserve the original meaning and tone while improving clarity and vigor."
+
+# Input validation: check if stdin is a terminal AND no file arguments provided
+if [ -t 0 ] && [ $# -eq 0 ]; then
+  echo "Usage: wrwr [file]" >&2
+  echo "       cat file | wrwr" >&2
+  echo "       echo 'text' | wrwr" >&2
+  exit 1
+fi
+
+# Handle file argument or stdin
+if [ $# -gt 0 ]; then
+  # File argument provided
+  if [ ! -f "$1" ]; then
+    echo "Error: File not found: $1" >&2
+    exit 1
+  fi
+  cat "$1" | claude --print \
+    --system-prompt "$REWRITER_PROMPT" \
+    --no-session-persistence \
+    --tools "" \
+    "Rewrite this text:"
+else
+  # Read from stdin
+  claude --print \
+    --system-prompt "$REWRITER_PROMPT" \
+    --no-session-persistence \
+    --tools "" \
+    "Rewrite this text:"
+fi
