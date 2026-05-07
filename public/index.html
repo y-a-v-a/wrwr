@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>wrwr — text rewriter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9C%8F%EF%B8%8F</text></svg>" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fafaf7;
+      --panel: #fff;
+      --border: #d8d4cb;
+      --ink: #1f1f1f;
+      --muted: #6b6b6b;
+      --accent: #2a5d8f;
+      --add-bg: #d4f4dd;
+      --add-fg: #0a5a2a;
+      --del-bg: #fbd6d6;
+      --del-fg: #8a1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1a;
+        --panel: #232323;
+        --border: #3a3a3a;
+        --ink: #e8e8e8;
+        --muted: #a0a0a0;
+        --accent: #6ea8d6;
+        --add-bg: #1f4a2a;
+        --add-fg: #b6e8c4;
+        --del-bg: #4a1f1f;
+        --del-fg: #e8b6b6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+    header .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    label { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+    select, button {
+      font: inherit;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      height: calc(100vh - 57px);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-header .tabs { display: flex; gap: 4px; }
+    .tab {
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-size: 11px;
+    }
+    .tab.active { background: var(--bg); border-color: var(--border); color: var(--ink); }
+    textarea {
+      flex: 1;
+      border: none;
+      padding: 14px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      background: transparent;
+      color: var(--ink);
+      resize: none;
+      outline: none;
+    }
+    .output {
+      flex: 1;
+      overflow: auto;
+      padding: 14px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .output ins {
+      background: var(--add-bg);
+      color: var(--add-fg);
+      text-decoration: none;
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+    .output del {
+      background: var(--del-bg);
+      color: var(--del-fg);
+      text-decoration: line-through;
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+    .placeholder { color: var(--muted); font-style: italic; }
+    .error {
+      color: var(--del-fg);
+      background: var(--del-bg);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 14px;
+      font-size: 13px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--muted);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>wrwr</h1>
+    <div class="controls">
+      <label>
+        variant
+        <select id="variant">
+          <option value="wrwr">wrwr (fast)</option>
+          <option value="wrwr-full">wrwr-full (thorough)</option>
+        </select>
+      </label>
+      <button id="run" class="primary">Rewrite</button>
+      <span id="status" style="font-size:13px;color:var(--muted);"></span>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="panel-header"><span>source</span><span id="src-count" style="font-size:11px;"></span></div>
+      <textarea id="input" placeholder="Paste text here…" spellcheck="false"></textarea>
+    </section>
+    <section class="panel">
+      <div class="panel-header">
+        <span>result</span>
+        <div class="tabs">
+          <span class="tab active" data-view="diff">diff</span>
+          <span class="tab" data-view="output">output</span>
+        </div>
+      </div>
+      <div id="output" class="output"><span class="placeholder">Rewritten text will appear here.</span></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { diffWords } from 'https://esm.sh/diff@7.0.0';
+
+    const $input = document.getElementById('input');
+    const $variant = document.getElementById('variant');
+    const $run = document.getElementById('run');
+    const $output = document.getElementById('output');
+    const $status = document.getElementById('status');
+    const $srcCount = document.getElementById('src-count');
+    const $tabs = document.querySelectorAll('.tab');
+
+    let lastSource = '';
+    let lastOutput = '';
+    let view = 'diff';
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"]/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+      }[c]));
+    }
+
+    function renderDiff(a, b) {
+      const parts = diffWords(a, b);
+      return parts.map((p) => {
+        const html = escapeHtml(p.value);
+        if (p.added) return `<ins>${html}</ins>`;
+        if (p.removed) return `<del>${html}</del>`;
+        return html;
+      }).join('');
+    }
+
+    function render() {
+      if (!lastOutput) {
+        $output.innerHTML = '<span class="placeholder">Rewritten text will appear here.</span>';
+        return;
+      }
+      if (view === 'diff') {
+        $output.innerHTML = renderDiff(lastSource, lastOutput);
+      } else {
+        $output.textContent = lastOutput;
+      }
+    }
+
+    $tabs.forEach((t) => t.addEventListener('click', () => {
+      $tabs.forEach((x) => x.classList.toggle('active', x === t));
+      view = t.dataset.view;
+      render();
+    }));
+
+    function updateCount() {
+      const text = $input.value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      $srcCount.textContent = `${words} words · ${text.length} chars`;
+    }
+    $input.addEventListener('input', updateCount);
+    updateCount();
+
+    async function run() {
+      const text = $input.value;
+      if (!text.trim()) return;
+      $run.disabled = true;
+      $status.innerHTML = '<span class="spinner"></span> rewriting…';
+      $output.innerHTML = '<span class="placeholder">Working…</span>';
+      const t0 = performance.now();
+      try {
+        const res = await fetch('/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, variant: $variant.value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        lastSource = text;
+        lastOutput = data.output.replace(/\n+$/, '');
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        $status.textContent = `done in ${elapsed}s`;
+        render();
+      } catch (err) {
+        $output.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+        $status.textContent = '';
+      } finally {
+        $run.disabled = false;
+      }
+    }
+
+    $run.addEventListener('click', run);
+    $input.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') run();
+    });
+  </script>
+</body>
+</html>

@@ -92,4 +92,4 @@ echo -e "${GREEN}Starting your writing session...${NC}"
 echo ""
 
 # Launch Claude Code with REPLACED system prompt (not appended)
-cd "$DEMO_DIR" && claude --system-prompt "$SYSTEM_PROMPT"
+cd "$DEMO_DIR" && CLAUDE_CONFIG_DIR="./.claude"  claude --system-prompt "$SYSTEM_PROMPT"

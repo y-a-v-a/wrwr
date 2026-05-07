@@ -84,15 +84,31 @@ Everyone involved made mistakes.
 
 ## Installation
 
-The scripts are ready to use from this directory:
+The scripts live in `bin/` and are ready to use from this directory:
 
 ```bash
 # Use directly
-./wrwr file.txt
+./bin/wrwr file.txt
 
-# Or add to PATH for system-wide access
-export PATH="$PATH:/Users/nlbruiv/Projects/vincent/wrwr"
+# Or expose them on your PATH globally via npm
+npm install        # one-time, installs server deps
+npm link           # registers `wrwr` and `wrwr-full` in your PATH
 wrwr file.txt
+```
+
+Alternatively, add `bin/` to your PATH:
+
+```bash
+export PATH="$PATH:/Users/nlbruiv/Projects/vincent/wrwr/bin"
+```
+
+## Web UI
+
+A small Koa server wraps both scripts behind a textarea + diff view:
+
+```bash
+npm install
+npm start          # http://localhost:3000
 ```
 
 ## Interactive Writer Assistant
@@ -109,12 +125,17 @@ For an interactive writing session (brainstorming, drafting, reviewing), see `or
 ```
 wrwr/
 ├── README.md              # This file
-├── wrwr                   # Fast minimal rewriter
-├── wrwr-full             # Complete thorough rewriter
-└── original/             # Interactive demo (Claude Code Meetup)
-    ├── writer.sh         # Interactive writing assistant
-    ├── styleguide.txt    # Complete Elements of Style
-    └── README.md         # Demo documentation
+├── package.json           # Server + bin definitions
+├── server.js              # Koa wrapper server
+├── bin/
+│   ├── wrwr               # Fast minimal rewriter
+│   └── wrwr-full          # Complete thorough rewriter
+├── public/
+│   └── index.html         # Web UI (textarea + diff view)
+└── original/              # Interactive demo (Claude Code Meetup)
+    ├── writer.sh          # Interactive writing assistant
+    ├── styleguide.txt     # Complete Elements of Style
+    └── README.md          # Demo documentation
 ```
 
 ## Technical Details
